@@ -1,58 +1,116 @@
-# FastAPI Tasks API
+<div align="center">
 
-API REST desarrollada con **FastAPI** como proyecto de práctica y portafolio.  
-El proyecto muestra cómo construir una API sencilla para la gestión de tareas y cómo ejecutarla dentro de un contenedor Docker usando un Dockerfile básico.
+# 🗒️ API de Tareas · FastAPI + Docker
 
----
+API REST para gestionar tareas con **FastAPI**, validación con **Pydantic** y
+despliegue en **Docker**.
 
-## Descripción de la API
+[![Python](https://img.shields.io/badge/Python-3.11-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![Docker](https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white)](https://www.docker.com/)
+[![Licencia](https://img.shields.io/badge/Licencia-MIT-22c55e?style=flat-square)](LICENSE)
 
-La API permite gestionar tareas mediante operaciones CRUD (Crear, Leer, Actualizar y Eliminar).
+**Autora:** María José Clavijo Rodríguez
 
-Cada tarea contiene la siguiente información:
-
-- `id`: identificador único asignado automáticamente
-- `title`: título de la tarea
-- `description`: descripción opcional
-- `completed`: indica si la tarea está completada
-- `priority`: prioridad de la tarea (`alta`, `media`, `baja`)
-
-Las tareas se almacenan **en memoria**, por lo que no se utiliza base de datos.  
-Esto permite centrarse en la lógica de la API y en el manejo de los endpoints.
+</div>
 
 ---
 
-## Funcionalidades
+## 📖 Descripción
 
-- Crear nuevas tareas
-- Listar todas las tareas
-- Filtrar tareas por estado (`completed`) y prioridad (`priority`)
-- Obtener una tarea específica por su identificador
-- Actualizar tareas existentes
-- Eliminar tareas
+Proyecto de práctica y portafolio: una API REST que implementa un **CRUD completo** de
+tareas, con validación de datos, filtros y documentación automática. Las tareas se
+almacenan **en memoria**, para concentrar el ejercicio en el diseño de endpoints, la
+validación y el empaquetado con Docker.
 
 ---
 
-## Endpoints principales
+## ✨ Funcionalidades
 
-- **POST** `/tasks`  
-  Crea una nueva tarea.
-
-- **GET** `/tasks`  
-  Devuelve todas las tareas. Permite filtros opcionales.
-
-- **GET** `/tasks/{id}`  
-  Devuelve una tarea según su ID.
-
-- **PUT** `/tasks/{id}`  
-  Actualiza una tarea existente.
-
-- **DELETE** `/tasks/{id}`  
-  Elimina una tarea.
+- Crear tareas con validación de longitud y prioridad.
+- Listar todas las tareas y **filtrar** por estado y prioridad.
+- Obtener una tarea por su `id`.
+- Actualizar y eliminar tareas.
+- Manejo personalizado de errores de validación (`422`).
+- Ejemplos de petición en la documentación OpenAPI (`/docs`).
 
 ---
 
-## Tecnologías utilizadas
+## 🧾 Modelo de datos
+
+| Campo | Tipo | Reglas |
+| :--- | :--- | :--- |
+| `id` | `int` | Asignado automáticamente |
+| `title` | `str` | Obligatorio, 3–300 caracteres |
+| `description` | `str \| None` | Opcional, máximo 500 caracteres |
+| `completed` | `bool` | Por defecto `false` |
+| `priority` | `str` | `alta`, `media` o `baja` |
+
+---
+
+## 🔌 Endpoints
+
+| Método | Ruta | Descripción |
+| :--- | :--- | :--- |
+| `POST` | `/tasks` | Crea una tarea |
+| `GET` | `/tasks` | Lista tareas (filtros `completed` y `priority`) |
+| `GET` | `/tasks/{id}` | Obtiene una tarea por ID |
+| `PUT` | `/tasks/{id}` | Actualiza una tarea |
+| `DELETE` | `/tasks/{id}` | Elimina una tarea |
+
+---
+
+## 🚀 Uso
+
+### Con Python
+
+```bash
+pip install -r requirements.txt
+uvicorn ApiTareas:app --reload
+```
+
+Abre la documentación interactiva en <http://127.0.0.1:8000/docs>.
+
+### Con Docker
+
+```bash
+docker build -t fastapi-tasks-api .
+docker run -p 8000:8000 fastapi-tasks-api
+```
+
+### Ejemplo de petición
+
+```bash
+curl -X POST http://127.0.0.1:8000/tasks \
+  -H "Content-Type: application/json" \
+  -d '{"title":"Estudiar FastAPI","priority":"alta"}'
+```
+
+```json
+{
+  "title": "Estudiar FastAPI",
+  "description": null,
+  "completed": false,
+  "priority": "alta",
+  "id": 1
+}
+```
+
+---
+
+## 🗂️ Estructura
+
+```
+.
+├── ApiTareas.py        # Aplicación FastAPI (modelos y endpoints)
+├── Dockerfile          # Imagen basada en python:3.11-slim
+├── requirements.txt    # fastapi, uvicorn, pydantic
+└── README.md
+```
+
+---
+
+## 🛠️ Stack
 
 - Python 3.11
 - FastAPI
@@ -62,27 +120,14 @@ Esto permite centrarse en la lógica de la API y en el manejo de los endpoints.
 
 ---
 
-## Docker
+## 👩‍💻 Autora
 
-El proyecto incluye un archivo `Dockerfile` que define cómo se construye la imagen Docker de la API.
+**María José Clavijo Rodríguez**
 
-### ¿Qué hace el Dockerfile?
+- 🐙 GitHub: [@MariaJ2004](https://github.com/MariaJ2004)
+- 🌐 Portafolio: [mariaj2004.github.io](https://mariaj2004.github.io)
+- 💼 LinkedIn: [María José Clavijo Rodríguez](https://www.linkedin.com/in/maria-jos%C3%A9-clavijo-rodriguez)
 
-El Dockerfile realiza los siguientes pasos:
+## 📄 Licencia
 
-1. Usa la imagen base `python:3.11-slim`.
-2. Define `/app` como el directorio de trabajo dentro del contenedor.
-3. Instala las dependencias necesarias para ejecutar la API.
-4. Copia el archivo de la aplicación al contenedor.
-5. Ejecuta el servidor Uvicorn exponiendo la API en el puerto 8000.
-
----
-
-## Ejecutar la API con Docker
-
-### 1️⃣ Construir la imagen
-
-Desde la raíz del proyecto, donde se encuentra el `Dockerfile`, ejecutar:
-
-```bash
-docker build -t fastapi-tasks-api .
+MIT.
